@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PollPulse</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📊 PollPulse</h1>
+            <p>A Simple, Containerized Polling App</p>
+        </header>
+
+        <div class="card new-poll-card">
+            <h2>Create a New Poll</h2>
+            <form action="/" method="post">
+                <input type="text" name="question" placeholder="Enter your poll question" required>
+                <input type="text" name="options" placeholder="Enter options, separated by commas" required>
+                <button type="submit">Create Poll</button>
+            </form>
+        </div>
+
+        <hr>
+        
+        <h2>Active Polls</h2>
+        {% for poll in polls %}
+            <div class="card poll-card">
+                <div style="display:flex; justify-content:space-between; align-items:center; gap: 1rem;">
+                    <h3 style="margin: 0;">{{ poll.question }}</h3>
+                    <form action="{{ url_for('delete_poll', poll_id=poll.id) }}" method="post" onsubmit="return confirm('Delete this poll? This cannot be undone.');">
+                        <button type="submit" class="delete-button">Delete</button>
+                    </form>
+                </div>
+                <ul>
+                    {% for option in poll.options %}
+                        <li>
+                            <div style="width: 100%;">
+                                <div class="option-text">
+                                    <span>{{ option.text }}</span>
+                                    <span class="vote-count">{{ option.votes }} vote{{ 's' if option.votes != 1 else '' }}</span>
+                                </div>
+                                {% if poll.total_votes > 0 %}
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width: {{ (option.votes / poll.total_votes * 100) | round(1) }}%"></div>
+                                </div>
+                                {% endif %}
+                            </div>
+                            <a href="{{ url_for('vote', option_id=option.id) }}" class="vote-button">Vote</a>
+                        </li>
+                    {% endfor %}
+                </ul>
+            </div>
+        {% else %}
+            <div class="empty-state">
+                <p>📭 No polls available. Create one above!</p>
+            </div>
+        {% endfor %}
+    </div>
+</body>
+</html>
